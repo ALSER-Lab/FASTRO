@@ -6,7 +6,6 @@
 
 int main() {
 
-    // Path to your FASTQ file
     char filename[] = "/Users/dulceosorio/Documents/M.S Project/data/illumina.fastq";
 
     FILE *file = fopen(filename, "r");
