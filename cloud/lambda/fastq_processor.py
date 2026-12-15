@@ -3,7 +3,7 @@ fastq_processor.py
 
 The core FASTQ/FASTR parsing engine, with zero dependencies beyond the
 standard library and lut_utils.py. This is the same logic used in the
-Streamlit app (desktop_app/App.py), extracted into its
+Streamlit app (Python_app/App.py), extracted into its
 own module so it can be dropped straight into an AWS Lambda deployment
 package without needing pandas, plotly, or streamlit installed there.
 

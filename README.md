@@ -10,7 +10,7 @@ automatic than the one before it:
 | Phase | Folder | What it is | Best for |
 |-------|--------|------------|----------|
 | 1 | [`c_analyzer/`](c_analyzer/) | Command-line analyzer written in C | Fast, scriptable analysis in a terminal |
-| 2 | [`desktop_app/`](desktop_app/) | Interactive Python app (Streamlit + Plotly) that runs in your browser | Exploring files with charts, no command line needed |
+| 2 | [`Python_app/`](Python_app/) | Interactive Python app (Streamlit + Plotly) that runs in your browser | Exploring files with charts, no command line needed |
 | 3 | [`cloud/`](cloud/) | Serverless AWS pipeline: S3 → Lambda → Glue → Athena → Power BI | Automatic processing of every uploaded file, SQL queries, dashboard |
 
 Supporting folders: [`tools/`](tools/) (standalone FASTR lookup-table program),
@@ -63,7 +63,7 @@ gcc -O2 -Wall -o fastq_quality fastq_quality.c -lm
 **Phase 2 – interactive app:**
 
 ```bash
-cd desktop_app
+cd Python_app
 python -m venv .venv && source .venv/bin/activate   # Windows: .venv\Scripts\activate
 pip install -r requirements.txt
 streamlit run App.py
@@ -101,7 +101,7 @@ speed and cost were **not** formally benchmarked; see
 ├── LICENSE
 ├── c_analyzer/            Phase 1: C command-line tool
 │   └── fastq_quality.c
-├── desktop_app/           Phase 2: Streamlit app
+├── Python_app/            Phase 2: Streamlit app
 │   ├── App.py
 │   ├── lut_utils.py
 │   ├── dummy_lut.txt

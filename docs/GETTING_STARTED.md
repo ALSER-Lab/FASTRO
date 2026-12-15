@@ -27,7 +27,7 @@ need all three phases; pick the one that fits your situation.
 | Requirement | Notes |
 |---|---|
 | Python 3.9 or newer | Check with `python --version` |
-| `streamlit` ≥ 1.35, `plotly` ≥ 5.20, `pandas` ≥ 2.0 | Installed from `desktop_app/requirements.txt` |
+| `streamlit` ≥ 1.35, `plotly` ≥ 5.20, `pandas` ≥ 2.0 | Installed from `Python_app/requirements.txt` |
 | A web browser | The app opens at `http://localhost:8501` |
 
 ### Phase 3: Cloud pipeline
@@ -89,7 +89,7 @@ you will see a "skipping this read" warning; that is the validation working.
 ## 5. Run Phase 2 (Python app)
 
 ```bash
-cd desktop_app
+cd Python_app
 python -m venv .venv
 source .venv/bin/activate            # Windows PowerShell: .venv\Scripts\Activate.ps1
 pip install -r requirements.txt

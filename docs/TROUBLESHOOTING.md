@@ -19,4 +19,4 @@
 | New file missing from the dashboard | Dashboard not refreshed | Home → Refresh |
 | C program: `getline`/`getopt_long` not found | Windows without POSIX layer | Use WSL, macOS or Linux |
 | C program: "skipping this read" warning | A record has different sequence and quality lengths | Expected for `sample_data/test1.fastq` (deliberate); otherwise check the file |
-| Streamlit: "Could not load the FASTR quality LUT" | `dummy_lut.txt` not next to `App.py` | Keep both in `desktop_app/` |
+| Streamlit: "Could not load the FASTR quality LUT" | `dummy_lut.txt` not next to `App.py` | Keep both in `Python_app/` |
