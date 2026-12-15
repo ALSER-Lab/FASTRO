@@ -1,0 +1,16 @@
+@READ1 test read one
+ACGTACGTAC
++
+IIIIIIIIII
+@READ2 low quality read
+ACGTACGTAC
++
+!!!!!!!!!!
+@READ3 mismatched lengths (should be skipped with a warning)
+ACGTACGT
++
+IIIIIIIIIIII
+@READ4 mixed quality
+ACGTACGTACGTACGT
++
+IIII!!!!IIII!!!!

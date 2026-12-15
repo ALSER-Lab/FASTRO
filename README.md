@@ -1,232 +1,147 @@
-# FASTQ Quality Analyzer
-## Overview
+# Genomic Sequencing Data Analysis and Visualization
 
-Program reads FASTQ files, extracts quality score lines, converts ASCII quality characters into Phred Q-scores, and calculates quality statistics for sequencing reads.
+**Author:** Dulce Osorio · M.S. Capstone Project · Advisor: Dr. Mohammed Alser
 
----
+A set of tools that turn the *encoded* quality scores in DNA sequencing files
+(FASTQ and FASTR) into statistics, filtered files, charts and dashboards.
+The same analysis is implemented three ways, each one easier to use or more
+automatic than the one before it:
 
-## FASTQ File Structure
+| Phase | Folder | What it is | Best for |
+|-------|--------|------------|----------|
+| 1 | [`c_analyzer/`](c_analyzer/) | Command-line analyzer written in C | Fast, scriptable analysis in a terminal |
+| 2 | [`desktop_app/`](desktop_app/) | Interactive Python app (Streamlit + Plotly) that runs in your browser | Exploring files with charts, no command line needed |
+| 3 | [`cloud/`](cloud/) | Serverless AWS pipeline: S3 → Lambda → Glue → Athena → Power BI | Automatic processing of every uploaded file, SQL queries, dashboard |
 
-A FASTQ file contains four lines per sequencing read:
-
-```text
-Line 1: Read Header
-Line 2: DNA Sequence
-Line 3: Separator (+)
-Line 4: Quality Scores
-```
-
-Example:
-
-```text
-@M01368:85:000000000-A6LPR:1:1101:13854:1938 1:N:0:1
-GATCGGAAGAGCACACGTCTGAACTCCAGTCACATGTAATCTCGTATGCCGTCTTCTGCTTG
-+
-DDDDDHIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIII
-```
-
-The program focuses on the fourth line, which contains the quality scores.
+Supporting folders: [`tools/`](tools/) (standalone FASTR lookup-table program),
+[`sample_data/`](sample_data/) (small test files), [`tests/`](tests/) (automated
+checks), and [`docs/`](docs/) (detailed documentation).
 
 ---
 
-## How Quality Scores Work
+## Why this project exists
 
-FASTQ quality scores are stored as ASCII characters.
+Sequencing machines report how confident they are in every base they read
+(A, C, G or T) as a **Phred quality score**, but the score is stored as a single
+ASCII character on the fourth line of each record, so a human cannot judge the
+quality by looking at the file. These tools decode those characters, count the
+bases that fall below a quality threshold (default **Q30**, i.e. 99.9 % accuracy),
+and present the results in a form people can understand.
 
-The program converts each character into a Q-score using:
-
-```text
-Q-score = ASCII Value - 33
+```
+@READ_001          <- 1. read name
+ATCGA              <- 2. bases
++                  <- 3. separator
+I5DI?              <- 4. quality characters  ->  Q40, Q20, Q35, Q40, Q30
 ```
 
-Example:
-
-```text
-Character | ASCII | Q-score
-D         | 68    | 35
-H         | 72    | 39
-I         | 73    | 40
-```
-
-Higher Q-scores indicate higher sequencing quality.
+Worked example (threshold Q30): mean quality = 33, one low-quality base (the Q20),
+so 20 % of the read is low quality. This exact example is checked in
+[`tests/test_processor.py`](tests/test_processor.py).
 
 ---
 
-## Features
+## Quick start
 
-Program can:
+> New to all of this? Read **[docs/GETTING_STARTED.md](docs/GETTING_STARTED.md)**,
+> which lists every requirement and walks through each phase step by step.
 
-* Read FASTQ files
-* Convert ASCII characters to Q-scores
-* Calculate quality statistics for each read
-* Calculate quality statistics for the entire file
-* Identify unique quality characters
-* Calculate quality accuracy percentages
-* Count low-quality bases below a threshold
-* Export results to a CSV file
-* Generate a filtered FASTQ file
-* Support command-line options
-
----
-
-## Statistics Reported Per Read
-
-For each read, program reports:
-
-* Read Header
-* Read Length
-* Minimum Q-score
-* Maximum Q-score
-* Q-score Range
-* Average Q-score
-* Average Accuracy Percentage
-* Low-quality Base Count
-* Low-quality Percentage
-* Unique Quality Characters
-
-Example:
-
-```text
-========== Read 1 ==========
-Header: @M01368:85:000000000-A6LPR:1:1101:13854:1938 1:N:0:1
-Read Length: 62 bases
-Minimum Q-score: 35
-Maximum Q-score: 40
-Range of Q-scores: 35 - 40
-Average Q-score: 39.58
-Average Accuracy: 99.9874%
-Low-quality bases below Q30: 0
-Low-quality percentage: 0.00%
-Unique quality characters in this read: D H I
-  Character: D | ASCII: 68 | Q-score: 35 | Quality Rate: 99.9684%
-  Character: H | ASCII: 72 | Q-score: 39 | Quality Rate: 99.9874%
-  Character: I | ASCII: 73 | Q-score: 40 | Quality Rate: 99.9900%
-```
-
----
-
-## File Summary
-
-After processing all reads, the program reports:
-
-* Total Reads
-* Total Bases Analyzed
-* File Minimum Q-score
-* File Maximum Q-score
-* File Q-score Range
-* File Average Q-score
-* File Average Accuracy
-* Total Low-quality Bases
-* Low-quality Percentage
-* Unique Quality Characters
-
-Example:
-
-```text
-========== FASTQ FILE SUMMARY ==========
-Total Reads: 5
-Total Bases Analyzed: 310
-File Minimum Q-score: 35
-File Maximum Q-score: 40
-File Q-score Range: 35 - 40
-File Average Q-score: 39.58
-File Average Accuracy: 99.9874%
-Total Low-quality Bases Below Q30: 0
-Low-quality Percentage: 0.00%
-
-========== UNIQUE QUALITY CHARACTERS IN FILE ==========
-Character: D | ASCII: 68 | Q-score: 35 | Quality Rate: 99.9684%
-Character: H | ASCII: 72 | Q-score: 39 | Quality Rate: 99.9874%
-Character: I | ASCII: 73 | Q-score: 40 | Quality Rate: 99.9900%
-
-CSV report created: results.csv
-Filtered FASTQ file created: filtered.fastq
-```
-
----
-
-## Command-Line Options
-
-```text
-Option  | Description
--i      | Input FASTQ file
--t      | Quality threshold (default Q30)
--u      | Print unique quality characters per read
--csv    | Save results to CSV
--filter | Create a filtered FASTQ file
-```
-
----
-
-## Compilation
-
-Compile the program in terminal using:
+**Try the Python tests first (needs only Python 3.9+, no installs):**
 
 ```bash
-gcc fastq_quality_v3.c -o fastq_quality_v3 -lm
+python -m unittest discover tests -v
 ```
+
+**Phase 1 – C analyzer:**
+
+```bash
+cd c_analyzer
+gcc -O2 -Wall -o fastq_quality fastq_quality.c -lm
+./fastq_quality -i ../sample_data/test2.fastq -t 30 --csv results.csv
+```
+
+**Phase 2 – interactive app:**
+
+```bash
+cd desktop_app
+python -m venv .venv && source .venv/bin/activate   # Windows: .venv\Scripts\activate
+pip install -r requirements.txt
+streamlit run App.py
+```
+
+Then upload a file from [`sample_data/`](sample_data/) in the sidebar.
+
+**Phase 3 – cloud pipeline:** needs an AWS account. Follow
+[docs/CLOUD_SETUP.md](docs/CLOUD_SETUP.md).
 
 ---
 
-## Running the Program
+## Results from the project
 
-### Basic Analysis
+Two FASTR files were uploaded to the cloud pipeline, and both were processed
+automatically and queried with SQL in Athena:
 
-```bash
-./fastq_quality_v3 -i data/illumina.fastq
-```
+| File | Reads | Bases | Mean read quality |
+|------|------:|------:|------------------:|
+| `illumina.fastr` | 5 | 310 | 39.58 |
+| `illumina_test2.fastr` | 8 | 496 | 34.05 |
+| **Combined (dashboard)** | **13** | **806** | |
 
-### Show Unique Characters
-
-```bash
-./fastq_quality_v3 -i data/illumina.fastq -u
-```
-
-### Export Results to CSV
-
-```bash
-./fastq_quality_v3 -i data/illumina.fastq -csv results.csv
-```
-
-### Generate Filtered FASTQ File
-
-```bash
-./fastq_quality_v3 -i data/illumina.fastq -filter filtered.fastq
-```
-
-### Run All Features
-
-```bash
-./fastq_quality_v3 -i data/illumina.fastq -t 30 -u -csv results.csv -filter filtered.fastq
-```
+The numbers above are reproduced locally by the automated tests. Processing
+speed and cost were **not** formally benchmarked; see
+[docs/LIMITATIONS_AND_FUTURE_WORK.md](docs/LIMITATIONS_AND_FUTURE_WORK.md).
 
 ---
 
-## Output Files
+## Repository layout
 
-### CSV Report
+```
+.
+├── README.md
+├── LICENSE
+├── c_analyzer/            Phase 1: C command-line tool
+│   └── fastq_quality.c
+├── desktop_app/           Phase 2: Streamlit app
+│   ├── App.py
+│   ├── lut_utils.py
+│   ├── dummy_lut.txt
+│   └── requirements.txt
+├── cloud/                 Phase 3: AWS backend
+│   ├── lambda/            Code deployed to AWS Lambda
+│   ├── athena/            Example SQL
+│   └── iam/               Example IAM policies
+├── tools/                 Standalone FASTR lookup-table program (C)
+├── sample_data/           Small FASTQ/FASTR files for testing
+├── tests/                 Automated checks (standard library only)
+└── docs/                  Detailed documentation
+```
 
-The CSV file contains:
+## Documentation index
 
-* Read Number
-* Read Length
-* Min Q-score
-* Max Q-score
-* Average Q-score
-* Average Accuracy
-* Low Quality Count
-* Low Quality Percentage
-* Unique Characters
+| Document | What it answers |
+|----------|-----------------|
+| [docs/GETTING_STARTED.md](docs/GETTING_STARTED.md) | What do I need installed, and how do I run each phase? |
+| [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | How does the backend work, and why was it designed this way? |
+| [docs/CLOUD_SETUP.md](docs/CLOUD_SETUP.md) | How do I rebuild the AWS pipeline from scratch? |
+| [docs/POWER_BI.md](docs/POWER_BI.md) | How do I connect Power BI to Athena? |
+| [docs/DATA_FORMATS.md](docs/DATA_FORMATS.md) | What are FASTQ, FASTR, Phred+33 and the LUT? What do the output columns mean? |
+| [docs/TROUBLESHOOTING.md](docs/TROUBLESHOOTING.md) | Errors I hit and how I fixed them |
+| [docs/LIMITATIONS_AND_FUTURE_WORK.md](docs/LIMITATIONS_AND_FUTURE_WORK.md) | What this does *not* do yet |
 
-### Filtered FASTQ File
+## Security note
 
-When filtering is enabled, program creates a new FASTQ file that removes bases with Q-scores below the selected threshold.
+Never commit AWS access keys, secret keys, or credential CSV files. The
+`.gitignore` blocks common credential file names, but always double-check
+before uploading. The Power BI connection string in the docs contains no
+credentials; those are typed into Power BI separately.
 
----
+## License
 
-## Author
+MIT, see [LICENSE](LICENSE).
 
-Dulce Osorio
+## References
 
-FASTRO
-
+1. Ewing, B. & Green, P. (1998). Base-calling of automated sequencer traces using phred. II. Error probabilities. *Genome Research*, 8(3), 186–194.
+2. Cock, P. J. A. et al. (2010). The Sanger FASTQ file format for sequences with quality scores, and the Solexa/Illumina FASTQ variants. *Nucleic Acids Research*, 38(6), 1767–1771. https://doi.org/10.1093/nar/gkp1137
+3. Chen, S. et al. (2018). fastp: an ultra-fast all-in-one FASTQ preprocessor. *Bioinformatics*, 34(17), i884–i890.
+4. Babraham Bioinformatics. FastQC. https://www.bioinformatics.babraham.ac.uk/projects/fastqc
