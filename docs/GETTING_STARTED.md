@@ -1,26 +1,25 @@
 # Getting Started (for a new user)
 
-This page lists **what you need** for each phase and how to run it. You do not
-need all three phases; pick the one that fits your situation.
+Here is a list of what you need for each phase and how to run it.
 
-| I want to... | Use | Needs an AWS account? | Needs a command line? |
+| want to | Use | AWS account? | command line? |
 |---|---|---|---|
-| Quickly analyze files in a terminal | Phase 1, C | No | Yes |
-| Explore files with interactive charts | Phase 2, Python app | No | Only to start it |
-| Process every upload automatically and query with SQL | Phase 3, cloud | **Yes** | Partly |
+| Quickly analyze files in a terminal | C | No | Yes |
+| Explore files with interactive charts | Python app | No | Only to start it |
+| Process every upload automatically and query with SQL |  cloud | **Yes** | Partly |
 
 ## 1. Requirements
 
 ### Common to everything
 - A computer running Windows, macOS or Linux.
-- A copy of this repository (see "Get the code" below).
+- A copy of this repository.
 - Sequencing files in `.fastq`, `.fq`, `.fastr`, or gzipped versions (`.gz`).
   Small examples are in [`sample_data/`](../sample_data/).
 
 ### Phase 1: C analyzer
 | Requirement | Notes |
 |---|---|
-| A C compiler (`gcc` or `clang`) | macOS: run `xcode-select --install`. Linux: `sudo apt install build-essential`. Windows: use WSL, or MinGW-w64. |
+| A C compiler (`gcc` or `clang`) | macOS: run `xcode-select --install`.  |
 | POSIX `getline()` and `getopt_long()` | Available on macOS and Linux. On plain Windows use WSL. |
 
 ### Phase 2: Python app
@@ -39,17 +38,9 @@ need all three phases; pick the one that fits your situation.
 | Python 3.12 Lambda runtime | Selected when creating the function. `boto3` is built in; nothing to bundle. |
 | For the dashboard: a **Windows** computer with Power BI Desktop and the Amazon Athena ODBC driver 2.x | Power BI Desktop does not run on macOS. |
 
-## 2. Get the code
 
-**With Git:**
-```bash
-git clone https://github.com/ALSER-Lab/FASTRO.git
-cd FASTRO
-```
 
-**Without Git:** on the repository page click **Code → Download ZIP**, then unzip.
-
-## 3. Check that everything works (no installs needed)
+## 2. Check that everything works 
 
 ```bash
 python -m unittest discover tests -v
@@ -58,7 +49,7 @@ All 11 tests should pass. They confirm the decoding math, the FASTR lookup
 table, the example numbers from the project, and the Lambda handler (using a
 fake S3, so no AWS account is needed).
 
-## 4. Run Phase 1 (C)
+## 3. Run Phase 1 (C)
 
 ```bash
 cd c_analyzer
@@ -86,7 +77,7 @@ lookup-table qualities or gzipped files (use Phase 2 or 3 for those). `test1.fas
 deliberately contains one read whose sequence and quality lengths differ, so
 you will see a "skipping this read" warning; that is the validation working.
 
-## 5. Run Phase 2 (Python app)
+## 4. Run Phase 2 (Python app)
 
 ```bash
 cd Python_app
@@ -104,13 +95,13 @@ CSV download, and a filtered-file download for each upload.
 `App.py` expects `lut_utils.py` and `dummy_lut.txt` in the **same folder**; they
 are already there.
 
-## 6. Run Phase 3 (cloud)
+## 5. Run Phase 3 (cloud)
 
 Follow [CLOUD_SETUP.md](CLOUD_SETUP.md). In short: create two S3 buckets, deploy
 the Lambda from `cloud/lambda/`, add an S3 trigger, create a Glue crawler, query
 with Athena, and optionally connect Power BI ([POWER_BI.md](POWER_BI.md)).
 
-## 7. Keep your keys safe
+## 6. Keep your keys safe
 
 Never put AWS access keys in code, in screenshots, or in this repository.
 If you ever commit a key by accident, deactivate it in the AWS IAM console
